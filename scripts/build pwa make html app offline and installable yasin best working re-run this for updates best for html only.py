@@ -6,7 +6,8 @@ from PIL import Image
 from bs4 import BeautifulSoup
 
 SOURCE_LOGO_PATH = r"C:\Users\Yasin\Downloads\Yasin Soft\logo.png"
-PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ICONS_DIR = os.path.join(PROJECT_DIR, "assets", "icons")
 APP_NAME = "My Web App"
 SHORT_NAME = "WebApp"
 APP_DESCRIPTION = "A description of the web application."
@@ -35,7 +36,7 @@ def generate_favicon(source_path, output_dir):
             logo.save(favicon_path, format="ICO", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
         print(f"✅ Created: favicon.ico")
         file_hash = get_file_hash(favicon_path)
-        return {"url": "favicon.ico", "revision": file_hash} if file_hash else None
+        return {"url": "assets/icons/favicon.ico", "revision": file_hash} if file_hash else None
     except Exception as e:
         print(f"❌ Error generating favicon.ico: {e}")
         return None
@@ -64,8 +65,8 @@ def generate_pwa_icons(source_path, output_dir):
                 print(f"✅ Created: {filename}")
                 file_hash = get_file_hash(output_path)
                 if file_hash:
-                    generated_icons.append({"url": filename, "revision": file_hash})
-                icon_metadata.append({"src": filename, "sizes": f"{size}x{size}", "type": "image/png"})
+                    generated_icons.append({"url": f"assets/icons/{filename}", "revision": file_hash})
+                icon_metadata.append({"src": f"assets/icons/{filename}", "sizes": f"{size}x{size}", "type": "image/png"})
         return generated_icons, icon_metadata
     except Exception as e:
         print(f"❌ Error generating icons: {e}")
@@ -178,7 +179,7 @@ if (workbox) {{
 def update_html_files(html_files):
     print("\n--- 5. Updating HTML Files ---")
     manifest_link_str = '<link rel="manifest" href="manifest.json">'
-    favicon_link_str = '<link rel="icon" type="image/x-icon" href="favicon.ico">'
+    favicon_link_str = '<link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico">'
     sw_script_str = f"""<script type="module">
   import {{ Workbox }} from 'https://storage.googleapis.com/workbox-cdn/releases/7.0.0/workbox-window.prod.mjs';
 
@@ -230,10 +231,13 @@ if __name__ == "__main__":
             f.write("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><title>Offline</title></head><body><h1>You are offline.</h1></body></html>")
         print("✅ Created 'offline.html'.")
 
-    favicon_entry = generate_favicon(SOURCE_LOGO_PATH, PROJECT_DIR)
-    generated_icons, icon_metadata = generate_pwa_icons(SOURCE_LOGO_PATH, PROJECT_DIR)
+    os.makedirs(ICONS_DIR, exist_ok=True)
+    favicon_entry = generate_favicon(SOURCE_LOGO_PATH, ICONS_DIR)
+    generated_icons, icon_metadata = generate_pwa_icons(SOURCE_LOGO_PATH, ICONS_DIR)
 
     precache_list, html_files = discover_assets(PROJECT_DIR, generated_icons + ([favicon_entry] if favicon_entry else []))
+    # Only inject PWA tags into top-level app pages; archived pages keep their own paths.
+    html_files = [f for f in html_files if os.path.dirname(f) == PROJECT_DIR]
     
     if html_files:
         create_manifest(PROJECT_DIR, icon_metadata, html_files)

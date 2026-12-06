@@ -89,7 +89,7 @@ def create_word_document(mcqs, output_filename):
 
 
 # --- Main Execution ---
-INPUT_FILENAME = "pakmcqs_all_questions_fast.txt"
+INPUT_FILENAME = "data/pakmcqs_all_questions_fast.txt"
 OUTPUT_FILENAME = "PakMCQs_Formatted_from_TXT.docx"
 
 print(f"Reading MCQs from '{INPUT_FILENAME}'...")

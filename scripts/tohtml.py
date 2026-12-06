@@ -93,7 +93,7 @@ def create_fast_html_document(mcqs, output_filename):
         f.write(html_content)
 
 # --- Main Execution ---
-INPUT_FILENAME = "pakmcqs_all_questions_fast.txt"
+INPUT_FILENAME = "data/pakmcqs_all_questions_fast.txt"
 OUTPUT_FILENAME = "PakMCQs_Formatted.html"
 
 print(f"Reading MCQs from '{INPUT_FILENAME}'...")

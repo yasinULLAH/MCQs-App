@@ -4,10 +4,10 @@ import os
 from tqdm import tqdm
 
 # --- CONFIGURATION ---
-SOURCE_JSON = "mcqs_data.json"
-CSV_FOR_TRANSLATION = "for_translation.csv"
-TRANSLATED_CSV_FROM_SHEETS = "translated_from_sheets.csv"
-FINAL_URDU_JSON = "mcqs_urdu.json"
+SOURCE_JSON = "data/mcqs_data.json"
+CSV_FOR_TRANSLATION = "data/for_translation.csv"
+TRANSLATED_CSV_FROM_SHEETS = "data/translated_from_sheets.csv"
+FINAL_URDU_JSON = "data/mcqs_urdu.json"
 
 def convert_json_to_csv():
     """

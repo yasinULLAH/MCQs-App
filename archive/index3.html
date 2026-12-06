@@ -138,7 +138,7 @@
         #reset-btn { background-color: var(--incorrect-color); color: white; border-color: var(--incorrect-color); }
         #reset-btn:hover { background-color: color-mix(in srgb, var(--incorrect-color) 85%, black); }
     </style>
-<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
+<link href="../manifest.json" rel="manifest"/><link href="../assets/icons/favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body>
 <div class="loading-overlay" id="loading-overlay">
 <div class="spinner"></div>
@@ -186,7 +186,7 @@
             const STORE_NAME = 'mcqs';
             const ANSWERS_STORE_NAME = 'answers';
             const DB_VERSION = 2; // Incremented for new 'answers' store
-            const DATA_URL = 'rewritten_mcqs_no_ai.json';
+            const DATA_URL = '../data/rewritten_mcqs_no_ai.json';
             const MCQS_PER_PAGE = 25;
 
             // --- DOM ELEMENT REFERENCES ---
@@ -493,5 +493,5 @@ async init() {
             initializeApp();
         });
     </script>
-<script src="./pwa-register.js" type="module"></script></body>
+<script src="../pwa-register.js" type="module"></script></body>
 </html>

@@ -3,9 +3,9 @@ import os
 from tqdm import tqdm
 
 # --- CONFIGURATION ---
-ENGLISH_JSON_FILE = "mcqs_data.json"
-URDU_JSON_FILE = "mcqs_urdu.json"
-BILINGUAL_OUTPUT_FILE = "mcqs_bilingual.json"
+ENGLISH_JSON_FILE = "data/mcqs_data.json"
+URDU_JSON_FILE = "data/mcqs_urdu.json"
+BILINGUAL_OUTPUT_FILE = "data/mcqs_bilingual.json"
 
 # --- MAIN EXECUTION ---
 def merge_files():

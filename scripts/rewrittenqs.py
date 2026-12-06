@@ -61,8 +61,8 @@ def rewrite_text_with_synonyms(text_to_rewrite):
 
 
 # --- MAIN EXECUTION ---
-INPUT_FILENAME = "mcqs_data.json"
-OUTPUT_FILENAME = "rewritten_mcqs_and_answers.json"
+INPUT_FILENAME = "data/mcqs_data.json"
+OUTPUT_FILENAME = "data/rewritten_mcqs_and_answers.json"
 
 if not os.path.exists(INPUT_FILENAME):
     print(f"Error: Input file '{INPUT_FILENAME}' not found.")

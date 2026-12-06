@@ -320,8 +320,8 @@ def create_app_files(mcqs, json_filename, html_filename):
         f.write(html_shell)
 
 # --- Main Execution ---
-INPUT_FILENAME = "pakmcqs_all_questions_fast.txt"
-JSON_OUTPUT = "mcqs_data.json"
+INPUT_FILENAME = "data/pakmcqs_all_questions_fast.txt"
+JSON_OUTPUT = "data/mcqs_data.json"
 HTML_OUTPUT = "PakMCQs_App.html"
 
 print("Starting process...")

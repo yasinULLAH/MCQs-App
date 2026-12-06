@@ -5,8 +5,8 @@ from tqdm import tqdm
 import google.generativeai as genai
 
 # --- CONFIGURATION ---
-INPUT_FILENAME = "mcqs_data.json"
-OUTPUT_FILENAME = "mcqs_urdu_gemini.json"
+INPUT_FILENAME = "data/mcqs_data.json"
+OUTPUT_FILENAME = "data/mcqs_urdu_gemini.json"
 BATCH_SIZE = 75
 
 # --- LOAD API KEY (Hard-coded for this example) ---

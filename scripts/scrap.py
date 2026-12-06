@@ -52,7 +52,7 @@ def scrape_pakmcqs_page(page_url):
 # --- Main Execution ---
 base_url = "https://pakmcqs.com/page/"
 total_pages = 2110
-output_filename = "pakmcqs_all_questions_fast.txt"
+output_filename = "data/pakmcqs_all_questions_fast.txt"
 
 # Create a list of all URLs to scrape
 urls = [f"{base_url}{page_number}" for page_number in range(1, total_pages + 1)]

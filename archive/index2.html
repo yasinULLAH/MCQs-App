@@ -544,7 +544,7 @@
             }
         }
     </style>
-<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
+<link href="../manifest.json" rel="manifest"/><link href="../assets/icons/favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body>
 <!-- Main UI Elements -->
 <div class="loading-overlay" id="loading-overlay">
@@ -606,7 +606,7 @@
             // --- CONFIG & STATE ---
             const CONFIG = {
                 DB_NAME: 'PakMCQsDB', STORES: { MCQS: 'mcqs', ANSWERS: 'answers', BOOKMARKS: 'bookmarks' }, DB_VERSION: 3,
-                DATA_URL: 'mcqs_data.json', MCQS_PER_PAGE: 25,
+                DATA_URL: '../data/mcqs_data.json', MCQS_PER_PAGE: 25,
             };
             const appState = { currentPage: 1, filter: 'all', query: '' };
             const quizState = { active: false, questions: [], answers: [], currentIndex: 0 };
@@ -921,5 +921,5 @@
             initializeApp();
         });
     </script>
-<script src="./pwa-register.js" type="module"></script></body>
+<script src="../pwa-register.js" type="module"></script></body>
 </html>
