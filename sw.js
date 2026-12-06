@@ -18,7 +18,11 @@ if (workbox) {
     },
     {
         "url": "index.html",
-        "revision": "b6d78dec35f81d32480253590dcbab89"
+        "revision": "9fcd6de1339dab2b6bbe14366ce54373"
+    },
+    {
+        "url": "pwa-register.js",
+        "revision": "45f295be5710bcf676dfa4fa71f37b0b"
     },
     {
         "url": "manifest.json",
