@@ -18,7 +18,7 @@ if (workbox) {
     },
     {
         "url": "index.html",
-        "revision": "9fcd6de1339dab2b6bbe14366ce54373"
+        "revision": "cb83f214a07c09462e1fa967fd2387df"
     },
     {
         "url": "pwa-register.js",

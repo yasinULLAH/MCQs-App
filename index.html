@@ -2098,7 +2098,10 @@ const CATEGORIES = [
   'General Knowledge'
 ];
 
-const OPTION_PREFIX_RE = /^(?:[A-Ea-e][\.\)\:\-]\s*|(?:اے|بی|سی|ڈی|ای|الف|ب|ج|د|س)[\s\.\:\-۔]*)/;
+// Matches a leading option label such as "A. ", "b) ", "D:", "اے ", "بی ", "سی ", "ڈی ", "ج ", "ب ", "د ".
+// A separator (whitespace or punctuation) is required after the label so that ordinary
+// Urdu words beginning with the same letter (e.g. "سندھ", "بہاولپور") are never truncated.
+const OPTION_PREFIX_RE = /^(?:[A-Ea-e][\s\u00a0]*[\.\)\:\-۔][\s\u00a0]*|[A-Ea-e][\s\u00a0]+|(?:اے|الف|ای|بی|سی|ڈی|ب|ج|د|س)[\s\u00a0\.\:\-۔]+)/;
 const SEPARATOR_RE = /^[-_=─—\.\*\s]{2,}$/;
 const URDU_RE = /[\u0600-\u06FF]/;
 const NOISE_LINE_RE = /^(?:also check:|یہ بھی چیک کریں:|correct answer is|submitted by|shared by)/i;
@@ -2358,18 +2361,22 @@ class YasinMCQsApp {
     const questionText = String(raw.question || '').trim();
     const lang = raw.lang || (URDU_RE.test(questionText) ? 'ur' : 'en');
     const sourceOpts = Array.isArray(raw.options) ? raw.options : [];
-    const cleaned = [];
     const notes = [];
     let skippingTrailingNoise = false;
 
-    for (let i = 0; i < sourceOpts.length; i++) {
-      const item = sourceOpts[i];
-      const text = String(item && item.text !== undefined ? item.text : item || '').trim();
-      const isCorrect = Boolean(item && item.correct === true);
+    const sourceItems = sourceOpts
+      .map((item, i) => ({
+        text: String(item && item.text !== undefined ? item.text : item || '').trim(),
+        correct: Boolean(item && item.correct === true),
+        originalIndex: i
+      }))
+      .filter((item) => item.text && !SEPARATOR_RE.test(item.text));
 
-      if (!text || SEPARATOR_RE.test(text)) {
-        continue;
-      }
+    const hasLabeledOptions = sourceItems.some((item) => OPTION_PREFIX_RE.test(item.text));
+    const cleaned = [];
+
+    for (const item of sourceItems) {
+      const { text, correct: isCorrect, originalIndex } = item;
 
       if (NOISE_LINE_RE.test(text)) {
         skippingTrailingNoise = true;
@@ -2383,36 +2390,50 @@ class YasinMCQsApp {
       }
 
       const hasPrefix = OPTION_PREFIX_RE.test(text);
-      if (!hasPrefix && cleaned.length > 0 && !isCorrect) {
-        const looksLikeFragment = text.length <= 28 || /^\(.*\)$/.test(text) || /^[\d\.km]+$/i.test(text) || cleaned[cleaned.length - 1].text.length <= 4;
-        if (cleaned.length < 4 || looksLikeFragment) {
-          const prev = cleaned[cleaned.length - 1];
-          prev.text = `${prev.text} ${text}`.trim();
-          continue;
-        }
-      }
 
-      if (!hasPrefix && cleaned.length >= 4 && !isCorrect) {
+      // Question sets with no lettered options at all: each item is a real
+      // option, so keep them separate instead of gluing them into one string.
+      if (!hasLabeledOptions) {
+        if (cleaned.length >= 4 && !isCorrect) continue;
+        cleaned.push({ text, correct: isCorrect, originalIndex });
         continue;
       }
 
-      skippingTrailingNoise = false;
-      cleaned.push({
-        text,
-        correct: isCorrect,
-        originalIndex: i,
-        letter: this.extractOptionLetter(text, cleaned.length)
-      });
+      if (hasPrefix) {
+        skippingTrailingNoise = false;
+        cleaned.push({ text, correct: isCorrect, originalIndex });
+        continue;
+      }
+
+      // Unlabeled text in a lettered question is either a wrapped fragment of
+      // the previous option or stray author/credit metadata. Merge only obvious
+      // continuations (previous option is a bare label like "C.") and never
+      // append noise to a complete 4-option set.
+      const prev = cleaned[cleaned.length - 1];
+      if (!isCorrect && prev && prev.text.length <= 4) {
+        prev.text = `${prev.text} ${text}`.trim();
+        continue;
+      }
+      if (cleaned.length < 4 || isCorrect) {
+        cleaned.push({ text, correct: isCorrect, originalIndex });
+      }
     }
 
-    const finalOptions = cleaned.length > 0 ? cleaned : sourceOpts
-      .map((o, i) => ({
-        text: String(o && o.text ? o.text : '').trim(),
-        correct: Boolean(o && o.correct === true),
-        originalIndex: i,
-        letter: this.extractOptionLetter(String(o && o.text ? o.text : ''), i)
-      }))
-      .filter((o) => o.text && !SEPARATOR_RE.test(o.text));
+    const candidates = cleaned.length > 0 ? cleaned : sourceItems.slice(0, 4);
+
+    const finalOptions = candidates
+      .filter((o) => o.text && !SEPARATOR_RE.test(o.text))
+      .map((o, idx) => {
+        const stripped = hasLabeledOptions ? this.stripOptionLabel(o.text) : '';
+        return {
+          text: stripped || o.text,
+          correct: o.correct,
+          originalIndex: o.originalIndex,
+          // Letters are positional so the badge shown next to an option always
+          // matches its slot, even when the source label was wrong or missing.
+          letter: String.fromCharCode(65 + Math.min(idx, 25))
+        };
+      });
 
     const hasAnswerKey = finalOptions.some((o) => o.correct);
     const category = raw.category || this.classifyCategory(questionText);
@@ -2429,14 +2450,10 @@ class YasinMCQsApp {
     };
   }
 
-  extractOptionLetter(text, fallbackIdx) {
-    const match = text.match(/^([A-Ea-e])[\.\)\:\-\s]/);
-    if (match) return match[1].toUpperCase();
-    const urduMap = { 'اے': 'A', 'الف': 'A', 'بی': 'B', 'ب': 'B', 'سی': 'C', 'ج': 'C', 'ڈی': 'D', 'د': 'D', 'ای': 'E', 'س': 'C' };
-    for (const [k, v] of Object.entries(urduMap)) {
-      if (text.startsWith(k)) return v;
-    }
-    return String.fromCharCode(65 + Math.min(fallbackIdx, 25));
+  stripOptionLabel(text) {
+    const match = String(text).match(OPTION_PREFIX_RE);
+    if (!match) return '';
+    return String(text).slice(match[0].length).trim();
   }
 
   classifyCategory(text) {
@@ -4348,14 +4365,15 @@ class YasinMCQsApp {
     }
 
     const maxId = this.questions.reduce((m, q) => Math.max(m, q.id), 0);
-    const letters = ['A', 'B', 'C', 'D'];
     const newItem = {
       id: maxId + 1,
       question: qText,
       category,
       isCustom: true,
+      // Store clean option text; display letters (A/B/C/D) are generated
+      // positionally, so no letter prefix needs to be baked into the data.
       options: optTexts.map((txt, idx) => ({
-        text: OPTION_PREFIX_RE.test(txt) ? txt : `${letters[idx]}. ${txt}`,
+        text: txt,
         correct: idx === correctIdx
       }))
     };
