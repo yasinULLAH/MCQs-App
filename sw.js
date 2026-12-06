@@ -33,8 +33,16 @@ if (workbox) {
         "revision": "74eae4f96fe91692a9fc852d7facabd8"
     },
     {
+        "url": "CLIENT-README.md",
+        "revision": "e6ba5fac0b4eacb519bc0c867de8564b"
+    },
+    {
+        "url": "FEATURES.md",
+        "revision": "2efd880bbe3f79833848622cccb2da7c"
+    },
+    {
         "url": "readme.md",
-        "revision": "8afdd1893905f4d415f7535acb4ffd95"
+        "revision": "e07bbb9052fda3b78d1e6e6ae7a5d4ea"
     },
     {
         "url": "archive/index2.html",
